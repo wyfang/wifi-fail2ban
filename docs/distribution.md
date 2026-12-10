@@ -155,7 +155,7 @@ ssh <target> 'set -eu; chown root:root /root/.config/wifi-fail2ban/cloudflare.cr
     /tmp/wifi_cloudflare.py.new /tmp/wifi-cloudflare.conf.new'
 ```
 
-不从香港复制或覆盖目标的 `deployment.env`。新服务器以仓库示例创建自己的 root 专用副本，填写自身 `MANUAL_IPS`、日志路径和功能开关；不要把真实值带回仓库。迁移旧版本时确认 `ENABLE_FRPS=0` 已持久保存。每个节点必须设置稳定、唯一的 `CF_RULE_OWNER`，不能复制香港节点的标记。
+保留目标服务器自己的 `deployment.env`。新服务器以仓库示例创建 root 专用副本，填写自身 `MANUAL_IPS`、日志路径和经确认的功能开关。真实值留在各节点。升级时核对目标节点的 `ENABLE_FRPS` 与用户确认的策略一致。每个节点必须设置稳定、唯一的 `CF_RULE_OWNER`。
 
 随后在目标服务器对候选文件执行同样的 `check`，验证临时 Fail2Ban 配置与本节点设置。新服务器尚未安装辅助程序时，可用已校验、root 管理的 `/home/Wi-Fi/wifi_cloudflare.py` 检查候选文件。全部通过后，由 root 在同目录将 `.new` 原子重命名为 `cloudflare.credentials`，再应用部署脚本；不要直接用复制命令覆盖活动凭据。
 

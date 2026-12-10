@@ -18,14 +18,13 @@
 
 ## SSH 与 FRP 防误封
 
-- 旧 `frps` jail 匹配 `Openwrt-ssh`、`Pve-ssh`、`WiFi-Windows` 的
+- 启用时，`frps` jail 匹配 `Openwrt-ssh`、`Pve-ssh`、`WiFi-Windows` 的
   `get a user connection` 日志；正常 SSH/RDP、成功登录和连接探测均计数，
   不能当作后端认证失败。兼容默认阈值为同一 IP 10 分钟内 3 次连接，由 UFW
   全端口封禁 24 小时；重复触发最长 30 天，还可能叠加 `recidive` 封禁。
-- 管理入口维护时保持 `ENABLE_FRPS=0`，并检查服务器 `deployment.env` 中的持久值。
-  当前脚本未设置该值或使用旧 `auto` 时均关闭；旧配置残留的 `1` 会继续启用。
-  不得为了加强 SSH 防护重新开启连接计数规则；确需连接限流时必须另有用户明确要求，
-  并说明成功连接也会计数及全端口封禁影响。
+- 维护前检查目标服务器 `deployment.env` 的持久设置和运行中的 jail。按用户确认的节点策略保留
+  `ENABLE_FRPS`。未设置、`0` 或 `auto` 时关闭，`1` 时启用。确认变更时说明成功连接也会计数
+  及全端口封禁的影响。部署后核对实时启停、阈值、动作和白名单。
 - 经 FRP 批量或反复连接前，优先从已授权的现有会话或备用入口读取 FRPS 所在
   服务器的 `fail2ban-client status`，核实 `frps` 是否仍在运行；同时检查
   `recidive` 及其他运行 jail 的 `ignoreip`。配置文件中的 `enabled = false`

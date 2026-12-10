@@ -46,7 +46,7 @@ sudo /home/Wi-Fi/wifi_fail2ban.sh
 
 脚本会先复制 `/etc/fail2ban` 到临时目录并执行配置测试。测试通过后才更新正式文件；内容没有变化时不会重载服务。
 
-升级到默认关闭 FRP 连接计数的版本时，先检查目标服务器 `deployment.env` 并将 `ENABLE_FRPS` 持久设为 `0`。旧 `auto` 会兼容关闭，旧 `1` 仍会显式启用；只在某次命令中传入 `ENABLE_FRPS=0` 不能替代持久配置。保持各服务器原有 `MANUAL_IPS`，并在部署后逐项检查 SSH、FTP、recidive 和其他运行 jail 的 `ignoreip`。
+升级前检查目标服务器的 `deployment.env`，保留用户已确认的 `ENABLE_FRPS` 和 `MANUAL_IPS`。明确启用的节点应持久设为 `1`，明确停用的节点应设为 `0`，未设置或使用 `auto` 时默认关闭。检查部署命令及执行环境是否传入 `ENABLE_FRPS`，因为该变量会覆盖本次运行读取的持久设置。部署后核对 `frps` 的实际启停、`findtime`、`maxretry`、`bantime` 和封禁动作，并逐项检查运行 jail 的 `ignoreip`。
 
 关闭 `frps` 时，其动作会清理该 jail 当前维护的封禁；部署前先保存其封禁名单和对应日志。此操作不会删除 Fail2Ban 历史数据库，也不会全量解封其他 jail。若已有误封，先通过备用管理通道确认真实来源 IP，再检查该地址在 `recidive`、其他 jail 与 UFW 的状态，仅处理已核实的误封地址；不要清空数据库或停掉整套防护。
 
